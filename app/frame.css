@@ -44,6 +44,74 @@ body.lock { overflow: hidden; }
 .poster::before, .scr::before { content: ''; position: absolute; inset: 0; background: var(--deco, none); }
 .meta { padding: 10px 4px 2px; font-size: 13px; color: var(--muted); }
 .meta strong { display: block; color: var(--ink); font: 700 17px var(--serif); }
+/* Film program cards */
+.movies {
+  --fp-ivory: #ece6d8;
+  --fp-charcoal: #262522;
+  --fp-olive: #575e40;
+  --fp-blue: #4f6475;
+  --fp-terra: #9a5740;
+  gap: 20px;
+}
+.fp-card { display: flex; flex-direction: column; gap: 14px; background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 10px 10px 14px; text-align: left; cursor: pointer; color: var(--ink); transition: border-color 0.25s, background-color 0.25s; }
+.fp-card:hover { border-color: #6d675b; background: #ece6d808; }
+.fp-card:focus-visible { outline: 2px solid var(--fp-ivory); outline-offset: 3px; }
+.fp-card[aria-pressed='true'] { border-color: var(--fp-ivory); background: #ece6d80f; }
+
+.fp-poster { position: relative; display: flex; flex-direction: column; aspect-ratio: 2 / 3; padding: 14px; border-radius: 3px; overflow: hidden; color: var(--fp-ivory); background: var(--fp-charcoal); isolation: isolate; }
+.fp-poster::after { content: ''; position: absolute; inset: 7px; border: 1px solid #ece6d82e; border-radius: 2px; pointer-events: none; }
+.fp-head { display: flex; justify-content: space-between; font: 600 10px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
+.fp-art { position: relative; flex: 1; margin: 12px 0; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fp-card:hover .fp-art, .fp-card[aria-pressed='true'] .fp-art { transform: translateY(-4px); }
+.fp-art::before, .fp-art::after { content: ''; position: absolute; }
+.fp-title { font: 500 clamp(20px, 2.6vw, 27px)/1.02 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+.fp-tag { margin-top: 8px; font: italic 13px/1.4 var(--serif); opacity: 0.9; }
+
+/* Afterlight — a low sun on a dusk horizon */
+.fp-poster[data-motif='horizon'] { background: var(--fp-blue); }
+.fp-poster[data-motif='horizon'] .fp-art::before { left: 50%; bottom: 28%; width: 52%; aspect-ratio: 1; translate: -50% 50%; border-radius: 50%; background: var(--fp-ivory); }
+.fp-poster[data-motif='horizon'] .fp-art::after { left: -14px; right: -14px; bottom: 0; height: 28%; background: var(--fp-charcoal); }
+
+/* Salt & Ember — a single coal on a dark shore */
+.fp-poster[data-motif='ember'] { background: var(--fp-terra); }
+.fp-poster[data-motif='ember'] .fp-art::before { left: -14px; right: -14px; bottom: 0; height: 46%; background: var(--fp-charcoal); clip-path: polygon(0 22%, 38% 0, 100% 30%, 100% 100%, 0 100%); }
+.fp-poster[data-motif='ember'] .fp-art::after { left: 34%; bottom: 38%; width: 9%; aspect-ratio: 1; border-radius: 50%; background: var(--fp-ivory); }
+
+/* The Paper Orchard — planted rows, one tree in bloom */
+.fp-poster[data-motif='orchard'] { background: var(--fp-olive); }
+.fp-poster[data-motif='orchard'] .fp-art::before { inset: 6% 6%; background: radial-gradient(circle, #ece6d866 0 3px, transparent 3.5px) center / 22px 22px space; }
+.fp-poster[data-motif='orchard'] .fp-art::after { left: 38%; top: 40%; width: 14px; height: 14px; translate: -50% -50%; border-radius: 50%; background: var(--fp-ivory); }
+
+/* Midnight Relay — a single line handed through the dark */
+.fp-poster[data-motif='relay'] { background: var(--fp-charcoal); }
+.fp-poster[data-motif='relay'] .fp-art::before { left: -10%; right: -10%; top: 50%; height: 1px; background: var(--fp-ivory); rotate: -28deg; opacity: 0.85; }
+.fp-poster[data-motif='relay'] .fp-art::after { right: 16%; top: 22%; width: 16%; aspect-ratio: 1; background: var(--fp-blue); }
+
+.fp-meta { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+.fp-name { font: 600 18px/1.2 var(--serif); color: var(--ink); }
+.fp-facts { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.fp-facts > span:not(:last-child)::after { content: '·'; margin: 0 7px; opacity: 0.7; }
+.fp-rating { display: inline-flex; align-items: center; gap: 4px; }
+.fp-rating svg { width: 12px; height: 12px; fill: currentColor; }
+.fp-state { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); transition: color 0.25s; }
+.fp-state::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
+.fp-card:hover .fp-state { color: var(--ink); }
+.fp-card[aria-pressed='true'] .fp-state { color: var(--fp-ivory); }
+.fp-card[aria-pressed='true'] .fp-state::before { background: currentColor; }
+
+@media (max-width: 520px) {
+  .movies { gap: 12px; }
+  .fp-card { padding: 8px 8px 12px; gap: 12px; }
+  .fp-poster { padding: 11px; }
+  .fp-head { font-size: 9px; letter-spacing: 0.14em; }
+  .fp-tag { font-size: 12px; }
+  .fp-name { font-size: 16px; }
+  .fp-facts { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-art, .fp-card, .fp-state { transition: none; }
+}
+
 .times { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; align-items: center; }
 .times > span { font-size: 14px; color: var(--muted); margin-right: 6px; }
 .chip { border: 2px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 18px; cursor: pointer; font-weight: 600; }
