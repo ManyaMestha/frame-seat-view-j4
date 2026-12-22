@@ -18,7 +18,8 @@ export function FilmPicker({ mv, ti, onFilm, onTime, firstFilmRef }: Props) {
           Every seat has a <em>different</em> story.
         </h1>
         <p>
-          {`Pick a film at ${CONFIG.venue}, then step into the auditorium from any seat and see the screen exactly as you would — before you book. This is a demo: nothing is charged.`}
+          Choose a film, find your seat, then step into the auditorium and see the screen from your spot—before you
+          book.
         </p>
         <div className="movies" role="group" aria-label="Films">
           {CONFIG.films.map((m, i) => (

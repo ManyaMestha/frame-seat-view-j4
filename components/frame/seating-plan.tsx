@@ -49,7 +49,7 @@ export function SeatingPlan({ mv, ti, seat, diving, planRef, onEnter, onReEnter 
         <div className="eyebrow">Step 2 · Pick a seat</div>
         <h2 id="planT">Choose a seat. Step inside.</h2>
         <p>
-          {`${film.title} · ${CONFIG.day}, ${time} · ${CONFIG.venue} · adult ${money(CONFIG.price)}. Click any open seat to travel into it.`}
+          {`${film.title} · ${CONFIG.day.split(' · ')[0]} at ${time} · ${CONFIG.venue.replace(' · ', ', ')} · Adult ${money(CONFIG.price)}`}
         </p>
         <div className="stage">
           <div className={`plan${diving ? ' dive' : ''}`} ref={planRef}>
@@ -116,7 +116,7 @@ export function SeatingPlan({ mv, ti, seat, diving, planRef, onEnter, onReEnter 
             <small aria-live="polite">
               {seat
                 ? `Row ${ROWS[seat.r]}, seat ${seat.c} · ${film.title}, ${time} · ${money(CONFIG.price)} (demo)`
-                : 'Click any open seat and the room opens around you.'}
+                : 'Tap any open seat to slip into its point of view. Try another until the frame feels just right.'}
             </small>
           </div>
           <button className="btn ghost" type="button" disabled={!seat} onClick={onReEnter}>
