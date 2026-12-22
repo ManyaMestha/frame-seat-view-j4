@@ -81,6 +81,12 @@ export const RISE = 30
 export const money = (n: number) => CONFIG.currency + n.toFixed(2)
 export const seatId = (r: number, c: number) => ROWS[r] + c
 
+export const sameSeat = (a: Seat | null, b: Seat | null) => !!a && !!b && a.r === b.r && a.c === b.c
+export const hasSeat = (list: Seat[], r: number, c: number) => list.some((s) => s.r === r && s.c === c)
+export const sortSeats = (list: Seat[]) => [...list].sort((a, b) => a.r - b.r || a.c - b.c)
+export const seatList = (list: Seat[]) => sortSeats(list).map((s) => seatId(s.r, s.c)).join(', ')
+export const seatCount = (n: number) => `${n} seat${n === 1 ? '' : 's'}`
+
 /** Deterministic "taken" seats per film + showtime */
 export const isTaken = (r: number, c: number, mv: number, ti: number) =>
   ((r + 2) * 37 + c * 57 + (ti + mv * 3) * 91) % 11 < 3
