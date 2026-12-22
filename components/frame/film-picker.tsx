@@ -1,4 +1,5 @@
-import type { CSSProperties, Ref } from 'react'
+import type { Ref } from 'react'
+import { Star } from 'lucide-react'
 import { CONFIG } from '@/lib/frame-config'
 
 type Props = {
@@ -27,19 +28,32 @@ export function FilmPicker({ mv, ti, onFilm, onTime, firstFilmRef }: Props) {
               key={m.title}
               ref={i === 0 ? firstFilmRef : undefined}
               type="button"
-              className="mv"
+              className="fp-card"
               aria-pressed={i === mv}
               aria-label={`${m.title}, ${m.genre}, ${m.runtime}, rated ${m.rating}`}
               onClick={() => onFilm(i)}
             >
-              <div className="poster" style={{ background: m.bg, '--deco': m.deco } as CSSProperties}>
-                <b>{m.title}</b>
-                <span>{m.tagline}</span>
-              </div>
-              <div className="meta">
-                <strong>{m.title}</strong>
-                {`${m.genre} · ${m.runtime} · ★ ${m.rating}`}
-              </div>
+              <span className="fp-poster" data-motif={m.motif}>
+                <span className="fp-head">
+                  <span>{m.genre}</span>
+                  <span>FRAME</span>
+                </span>
+                <span className="fp-art" aria-hidden="true" />
+                <span className="fp-title">{m.title}</span>
+                <span className="fp-tag">{m.tagline}</span>
+              </span>
+              <span className="fp-meta">
+                <span className="fp-name">{m.title}</span>
+                <span className="fp-facts">
+                  <span>{m.genre}</span>
+                  <span>{m.runtime}</span>
+                  <span className="fp-rating">
+                    <Star aria-hidden="true" />
+                    {m.rating}
+                  </span>
+                </span>
+                <span className="fp-state">{i === mv ? 'Selected' : 'Select film'}</span>
+              </span>
             </button>
           ))}
         </div>

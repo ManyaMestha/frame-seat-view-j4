@@ -7,6 +7,8 @@ export type Film = {
   tagline: string
   bg: string
   deco: string
+  /** Visual identity for the film-program card in the picker */
+  motif: 'horizon' | 'ember' | 'orchard' | 'relay'
 }
 
 export const CONFIG = {
@@ -22,6 +24,7 @@ export const CONFIG = {
   films: [
     {
       title: 'Afterlight',
+      motif: 'horizon',
       genre: 'Sci-fi',
       runtime: '2h 08m',
       rating: '8.1',
@@ -31,6 +34,7 @@ export const CONFIG = {
     },
     {
       title: 'Salt & Ember',
+      motif: 'ember',
       genre: 'Drama',
       runtime: '1h 54m',
       rating: '7.6',
@@ -40,6 +44,7 @@ export const CONFIG = {
     },
     {
       title: 'The Paper Orchard',
+      motif: 'orchard',
       genre: 'Fantasy',
       runtime: '1h 47m',
       rating: '7.9',
@@ -49,6 +54,7 @@ export const CONFIG = {
     },
     {
       title: 'Midnight Relay',
+      motif: 'relay',
       genre: 'Thriller',
       runtime: '1h 41m',
       rating: '7.3',
