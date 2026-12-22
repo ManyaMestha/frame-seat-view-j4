@@ -18,5 +18,4 @@ FRAME is a front-end prototype. The films and theater are fictional, seat views 
 
 Built with v0 and deployed on Vercel.
 
-Live demo:
-https://frame-seat-view.vercel.app/
+
