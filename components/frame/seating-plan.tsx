@@ -1,15 +1,29 @@
 'use client'
 
 import { Fragment, type KeyboardEvent, type Ref } from 'react'
-import { CONFIG, HALF, NC, NR, ROWS, isTaken, money, seatId, type Seat } from '@/lib/frame-config'
+import {
+  CONFIG,
+  HALF,
+  NC,
+  NR,
+  ROWS,
+  hasSeat,
+  isTaken,
+  money,
+  seatCount,
+  seatId,
+  seatList,
+  type Seat,
+} from '@/lib/frame-config'
 
 type Props = {
   mv: number
   ti: number
   seat: Seat | null
+  selected: Seat[]
   diving: boolean
   planRef: Ref<HTMLDivElement>
-  onEnter: (r: number, c: number, btn: HTMLElement) => void
+  onSeat: (r: number, c: number, btn: HTMLElement) => void
   onReEnter: () => void
 }
 
@@ -22,9 +36,10 @@ const ARROWS: Record<string, [number, number]> = {
 
 const cols = `22px repeat(${HALF},1fr) 18px repeat(${HALF},1fr)`
 
-export function SeatingPlan({ mv, ti, seat, diving, planRef, onEnter, onReEnter }: Props) {
+export function SeatingPlan({ mv, ti, seat, selected, diving, planRef, onSeat, onReEnter }: Props) {
   const film = CONFIG.films[mv]
   const time = CONFIG.times[ti]
+  const n = selected.length
 
   // Arrow keys move focus across open seats on the plan
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -59,7 +74,7 @@ export function SeatingPlan({ mv, ti, seat, diving, planRef, onEnter, onReEnter 
             <div
               className="rows"
               role="group"
-              aria-label="Seating plan. Use arrow keys to move between seats, Enter to step inside."
+              aria-label="Seating plan. Use arrow keys to move between seats. Enter adds a seat and steps inside; Enter on a selected seat removes it."
               onKeyDown={handleKeyDown}
             >
               {ROWS.map((L, r) => (
@@ -70,18 +85,25 @@ export function SeatingPlan({ mv, ti, seat, diving, planRef, onEnter, onReEnter 
                   {Array.from({ length: NC }, (_, k) => {
                     const c = k + 1
                     const taken = isTaken(r, c, mv, ti)
-                    const selected = !!seat && seat.r === r && seat.c === c
+                    const isSelected = hasSeat(selected, r, c)
+                    const previewing = !!seat && seat.r === r && seat.c === c
                     return (
                       <Fragment key={c}>
                         <button
                           type="button"
-                          className="seat"
+                          className={`seat${previewing ? ' pv' : ''}`}
                           data-r={r}
                           data-c={c}
                           disabled={taken}
-                          aria-pressed={selected}
-                          aria-label={`Seat ${seatId(r, c)}, ${taken ? 'taken' : 'available. Step into this seat'}`}
-                          onClick={(e) => onEnter(r, c, e.currentTarget)}
+                          aria-pressed={isSelected}
+                          aria-label={`Seat ${seatId(r, c)}, ${
+                            taken
+                              ? 'taken'
+                              : isSelected
+                                ? 'selected. Activate to remove it'
+                                : 'available. Add it and step into this seat'
+                          }${previewing ? ', last previewed' : ''}`}
+                          onClick={(e) => onSeat(r, c, e.currentTarget)}
                         >
                           {c}
                         </button>
@@ -105,29 +127,34 @@ export function SeatingPlan({ mv, ti, seat, diving, planRef, onEnter, onReEnter 
           </span>
           <span>
             <i style={{ background: 'var(--lime)' }} />
-            Your seat
+            Your seats
+          </span>
+          <span>
+            <i className="pv-key" />
+            Last previewed
           </span>
         </div>
         <div className="selbar">
           <div>
             <div className="lab">
-              Selected seat: <em>{seat ? seatId(seat.r, seat.c) : 'none'}</em>
+              {n === 1 ? 'Selected seat' : 'Selected seats'}: <em>{n ? seatList(selected) : 'none'}</em>
             </div>
             <small aria-live="polite">
-              {seat
-                ? `Row ${ROWS[seat.r]}, seat ${seat.c} · ${film.title}, ${time} · ${money(CONFIG.price)} (demo)`
+              {n
+                ? `${seatCount(n)} · ${film.title}, ${time} · ${n} × ${money(CONFIG.price)} = ${money(n * CONFIG.price)} (demo)`
                 : 'Tap any open seat to slip into its point of view. Try another until the frame feels just right.'}
             </small>
           </div>
           <button className="btn ghost" type="button" disabled={!seat} onClick={onReEnter}>
-            View from this seat
+            {seat ? `View from ${seatId(seat.r, seat.c)}` : 'View from this seat'}
           </button>
         </div>
         <p className="kbd">
           Keyboard: <kbd>Tab</kbd> to the plan, <kbd>←</kbd>
           <kbd>→</kbd>
           <kbd>↑</kbd>
-          <kbd>↓</kbd> to move, <kbd>Enter</kbd> to step inside, <kbd>Esc</kbd> to return.
+          <kbd>↓</kbd> to move, <kbd>Enter</kbd> to add a seat and step inside (again to remove it), <kbd>Esc</kbd> to
+          return.
         </p>
       </div>
     </section>

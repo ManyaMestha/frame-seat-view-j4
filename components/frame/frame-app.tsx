@@ -11,11 +11,11 @@ import {
   DZ,
   NR,
   RISE,
-  ROWS,
   findTarget,
+  hasSeat,
   isTaken,
   money,
-  seatId,
+  seatList,
   seatX,
   seatY,
   seatZ,
@@ -32,7 +32,9 @@ const ARROWS: Record<string, [number, number]> = {
 export function FrameApp() {
   const [mv, setMv] = useState(0)
   const [ti, setTi] = useState(1)
+  // `seat` is the seat being previewed; `selected` is the group booking
   const [seat, setSeat] = useState<Seat | null>(null)
+  const [selected, setSelected] = useState<Seat[]>([])
   const [sceneOpen, setSceneOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [booking, setBooking] = useState<Booking | null>(null)
@@ -87,6 +89,25 @@ export function FrameApp() {
     scene.style.setProperty('--oy', `${oy}px`)
   }
 
+  function toggleOnPlan(r: number, c: number, btn: HTMLElement) {
+    if (sceneOpen) return
+    if (hasSeat(selected, r, c)) {
+      const rest = selected.filter((s) => s.r !== r || s.c !== c)
+      setSelected(rest)
+      if (seat && seat.r === r && seat.c === c) setSeat(rest[rest.length - 1] ?? null)
+      return
+    }
+    setSelected([...selected, { r, c }])
+    enter(r, c, btn)
+  }
+
+  function toggleCurrent() {
+    if (!seat) return
+    setSelected((list) =>
+      hasSeat(list, seat.r, seat.c) ? list.filter((s) => s.r !== seat.r || s.c !== seat.c) : [...list, seat],
+    )
+  }
+
   function enter(r: number, c: number, btn: HTMLElement) {
     if (sceneOpen) return
     btn.scrollIntoView({ block: 'nearest' })
@@ -130,22 +151,29 @@ export function FrameApp() {
   function changeShowing(nextMv: number, nextTi: number) {
     setMv(nextMv)
     setTi(nextTi)
-    if (seat && isTaken(seat.r, seat.c, nextMv, nextTi)) {
-      setSeat(null)
-      showToast('Your previous seat is taken at this showing — pick another.')
+    const lost = selected.filter((s) => isTaken(s.r, s.c, nextMv, nextTi))
+    const kept = selected.filter((s) => !isTaken(s.r, s.c, nextMv, nextTi))
+    if (lost.length) {
+      setSelected(kept)
+      showToast(
+        `${seatList(lost)} ${lost.length === 1 ? 'is' : 'are'} taken at this showing — removed from your selection.`,
+      )
     }
+    if (seat && isTaken(seat.r, seat.c, nextMv, nextTi)) setSeat(kept[kept.length - 1] ?? null)
   }
 
   function book() {
-    if (!seat) return
+    if (!selected.length) return
     const film = CONFIG.films[mv]
     setBooking({
       film: film.title,
       when: `${CONFIG.day}, ${CONFIG.times[ti]}`,
       where: CONFIG.venue,
-      seat: `${seatId(seat.r, seat.c)} · Row ${ROWS[seat.r]}`,
+      seats: seatList(selected),
+      count: selected.length,
       time: CONFIG.times[ti],
       price: money(CONFIG.price),
+      total: money(selected.length * CONFIG.price),
     })
     setConfirmOpen(true)
   }
@@ -157,6 +185,7 @@ export function FrameApp() {
   function goHome() {
     leave()
     setSeat(null)
+    setSelected([])
     window.scrollTo({ top: 0 })
     returnFocus.current = firstFilmRef.current
   }
@@ -172,7 +201,7 @@ export function FrameApp() {
   function showTickets() {
     showToast(
       booking
-        ? `Demo booking: ${booking.film}, ${booking.time}, seat ${booking.seat.split(' ')[0]} — not a real ticket.`
+        ? `Demo booking: ${booking.film}, ${booking.time}, ${booking.count === 1 ? 'seat' : 'seats'} ${booking.seats} · ${booking.total} — not real tickets.`
         : 'No demo tickets yet — pick a seat to try it.',
     )
   }
@@ -244,9 +273,10 @@ export function FrameApp() {
             mv={mv}
             ti={ti}
             seat={seat}
+            selected={selected}
             diving={sceneOpen}
             planRef={planRef}
-            onEnter={enter}
+            onSeat={toggleOnPlan}
             onReEnter={() => {
               const b = seat && seatButton(seat)
               if (seat && b) enter(seat.r, seat.c, b)
@@ -259,6 +289,7 @@ export function FrameApp() {
         mv={mv}
         ti={ti}
         seat={seat}
+        selected={selected}
         open={sceneOpen}
         booking={booking}
         confirmOpen={confirmOpen}
@@ -275,6 +306,7 @@ export function FrameApp() {
         onLook={look}
         onBack={leave}
         onPick={pick}
+        onToggle={toggleCurrent}
         onBook={book}
         onCloseConfirm={closeConfirm}
         onHome={goHome}

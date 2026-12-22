@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
-import { CONFIG, DZ, NC, NR, RISE, isTaken, seatX, seatY, seatZ, type Seat } from '@/lib/frame-config'
+import { CONFIG, DZ, NC, NR, RISE, hasSeat, isTaken, seatX, seatY, seatZ, type Seat } from '@/lib/frame-config'
 
 function Plane({
   w,
@@ -29,13 +29,15 @@ function Plane({
 const depth = seatZ(NR - 1) + DZ + 400
 const mid = depth / 2 - 60
 
-type Props = { mv: number; ti: number; seat: Seat | null; worldRef: Ref<HTMLDivElement> }
+type Props = { mv: number; ti: number; seat: Seat | null; selected: Seat[]; worldRef: Ref<HTMLDivElement> }
 
 /** The world's transform is driven imperatively by the camera, so React never sets its style. */
-export function Auditorium({ mv, ti, seat, worldRef }: Props) {
+export function Auditorium({ mv, ti, seat, selected, worldRef }: Props) {
   const film = CONFIG.films[mv]
   const rows = Array.from({ length: NR }, (_, r) => r)
   const cols = Array.from({ length: NC }, (_, k) => k + 1)
+  // Row A (index 0) is nearest the screen, so only rows with a lower index sit between the viewer and the screen
+  const audienceBefore = seat ? seat.r : 0
 
   return (
     <div className="world" ref={worldRef}>
@@ -67,26 +69,31 @@ export function Auditorium({ mv, ti, seat, worldRef }: Props) {
               className="ri"
             />
           )}
-          {cols.map((c) => (
-            <Plane
-              key={c}
-              w={58}
-              h={62}
-              tf={`translate3d(${seatX(c)}px,${seatY(r) - 31}px,${seatZ(r) + 20}px)`}
-              className={`sb${seat && seat.r === r && seat.c === c ? ' me' : ''}`}
-            />
-          ))}
-          {cols.map((c) =>
-            isTaken(r, c, mv, ti) ? (
+          {cols.map((c) => {
+            const me = !!seat && seat.r === r && seat.c === c
+            const mine = !me && hasSeat(selected, r, c)
+            return (
               <Plane
-                key={`p${c}`}
-                w={56}
-                h={90}
-                tf={`translate3d(${seatX(c)}px,${seatY(r) - 55}px,${seatZ(r) + 6}px)`}
-                className="ppl"
+                key={c}
+                w={58}
+                h={62}
+                tf={`translate3d(${seatX(c)}px,${seatY(r) - 31}px,${seatZ(r) + 20}px)`}
+                className={`sb${me ? ' me' : mine ? ' mine' : ''}`}
               />
-            ) : null,
-          )}
+            )
+          })}
+          {r < audienceBefore &&
+            cols.map((c) =>
+              isTaken(r, c, mv, ti) ? (
+                <Plane
+                  key={`p${c}`}
+                  w={56}
+                  h={90}
+                  tf={`translate3d(${seatX(c)}px,${seatY(r) - 55}px,${seatZ(r) + 6}px)`}
+                  className="ppl"
+                />
+              ) : null,
+            )}
         </div>
       ))}
     </div>

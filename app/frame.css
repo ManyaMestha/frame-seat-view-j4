@@ -131,6 +131,8 @@ body.lock { overflow: hidden; }
 .seat:hover:not(:disabled), .frame .seat:focus-visible { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 16px var(--lime); }
 .seat:disabled { background: var(--taken); box-shadow: none; color: #6a655a; cursor: not-allowed; }
 .seat[aria-pressed='true'] { background: var(--lime); box-shadow: 0 0 18px var(--lime); }
+.seat.pv { outline: 2px solid #f4efe3; outline-offset: 2px; }
+.legend .pv-key { background: transparent; outline: 2px solid #f4efe3; outline-offset: -2px; }
 @media (max-width: 420px) { .seat { font-size: 9px; border-radius: 7px 7px 3px 3px; } .row { gap: 3px; } }
 .legend { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 20px; font-size: 13px; color: #d3ccbc; }
 .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 5px 5px 2px 2px; vertical-align: -2px; margin-right: 6px; }
@@ -169,6 +171,7 @@ body.lock { overflow: hidden; }
 .ri { background: linear-gradient(#c6f432 0 2px, #100e0b 2px); box-shadow: 0 0 14px #c6f43255; }
 .sb { background: linear-gradient(#3a342b 0 5px, #17140f 5px); border-radius: 14px 14px 4px 4px; }
 .sb.me { background: linear-gradient(#c6f432 0 5px, #2a3410 5px); box-shadow: 0 0 22px #c6f43266; }
+.sb.mine { background: linear-gradient(#c6f432aa 0 5px, #1f2510 5px); }
 .ppl { background: radial-gradient(circle 14px at 50% 24px, #030303 98%, #0000), radial-gradient(ellipse 27px 34px at 50% 100%, #030303 98%, #0000); }
 .scr { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; border-radius: 4px; box-shadow: 0 0 180px 50px #ffbe6e55; color: #fff; }
 .scr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff2a 50%, transparent 70%); animation: sh 6s linear infinite; }
@@ -202,6 +205,10 @@ body.lock { overflow: hidden; }
 .mini button { width: 13px; height: 13px; border: 0; border-radius: 4px 4px 2px 2px; padding: 0; background: #d8d0bd; cursor: pointer; }
 .mini button:disabled { background: var(--taken); cursor: not-allowed; }
 .mini button[aria-pressed='true'] { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+.mini button.pv { outline: 2px solid #f4efe3; outline-offset: 1px; }
+.si .pv-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #bdb6a6; margin-bottom: 4px; }
+.si .picked { margin-top: 6px; font-size: 13px; color: var(--lime); }
+.scene-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 @media (max-width: 760px) {
   .mini, .ttl { display: none; }
   .hud.bot { gap: 10px; padding-left: 14px; padding-right: 14px; }
